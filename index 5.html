@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>Money Tracker</title>
+<meta name="claude:search" content="אפליקציית ניהול כסף וחסכונות אישית בעברית, בסגנון Apple Wallet. מעקב הכנסות והוצאות, יעדי חיסכון עם תמונה ותחזית, דמי כיס שבועיים וגרפים. הנתונים נשמרים במכשיר. אפשר להוסיף למסך הבית כ-PWA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Money Tracker">
+<meta id="tc" name="theme-color" content="#f2f2f7">
+<style>#ht{display:block;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;height:46px;box-sizing:border-box}
+:root{--bg:#f2f2f7;--card:#fff;--tx:#111;--mu:#8a8a8e;--ac:#0a84ff;--g:#30d158;--r:#ff453a;--ln:#0000001a;--in:#f2f2f7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#fff;--ln:#ffffff22;--in:#2c2c2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#fff;--ln:#ffffff22;--in:#2c2c2e;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden}
+body{font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
+#v{height:100%;overflow-y:auto;padding:8px 0 120px;-webkit-overflow-scrolling:touch}
+.pg{animation:up .45s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:32px;margin:10px 20px 14px;letter-spacing:-.5px}h3{margin:0 0 10px;font-size:17px}
+.c{background:var(--card);border-radius:20px;padding:16px;margin:0 16px 12px}
+.hero{background:linear-gradient(135deg,#17171a,#2d2f55 55%,#0a84ff);color:#fff;border-radius:22px;padding:22px;margin:0 16px 12px;box-shadow:0 12px 30px #0003}
+.hero small{opacity:.7;font-size:13px}.big{font-size:44px;font-weight:700;letter-spacing:-1px;margin:4px 0 14px}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.f1{flex:1}
+.mu{color:var(--mu);font-size:13px}.g{color:var(--g)}.r{color:var(--r)}
+.chip{flex:1;background:#ffffff1f;border-radius:14px;padding:10px 12px;font-size:15px;font-weight:600}
+.chip small{display:block;font-weight:400}
+.bar{height:10px;background:var(--in);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--g));border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tx{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln)}.tx:last-child{border:0}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--in);display:grid;place-items:center;font-size:20px;flex:none}
+.tx b{display:block;font-size:15px}
+button{font:inherit;cursor:pointer;border:0;transition:transform .15s,opacity .2s}button:active{transform:scale(.96)}
+.btn{background:var(--ac);color:#fff;border-radius:14px;padding:13px 18px;font-weight:600;width:100%;font-size:16px}
+.btn.s{background:var(--in);color:var(--tx)}.btn.d{background:#ff453a22;color:var(--r)}.btn.m{width:auto;padding:9px 14px;font-size:14px}
+input,select{width:100%;font:inherit;font-size:16px;background:var(--in);color:var(--tx);border:0;border-radius:12px;padding:13px;margin:5px 0 10px;direction:rtl}
+label{font-size:13px;color:var(--mu)}
+.seg{display:flex;background:var(--in);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;background:none;color:var(--tx);padding:9px;border-radius:10px;font-weight:600}.seg .on{background:var(--card);box-shadow:0 1px 4px #0002}
+#tb{position:fixed;bottom:0;left:0;right:0;display:flex;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--ln);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:10}
+#tb button{flex:1;background:none;color:var(--mu);font-size:11px;display:grid;gap:2px;justify-items:center}#tb button span{font-size:21px;filter:grayscale(1);opacity:.7}
+#tb .on{color:var(--ac)}#tb .on span{filter:none;opacity:1}
+#fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:18px;width:58px;height:58px;border-radius:50%;background:var(--ac);color:#fff;font-size:32px;box-shadow:0 8px 22px #0a84ff66;z-index:11}
+#ov{position:fixed;inset:0;background:#0006;opacity:0;pointer-events:none;transition:opacity .3s;z-index:19}
+#sh{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);max-height:90%;overflow:auto;z-index:20}
+body.so #sh{transform:none}body.so #ov{opacity:1;pointer-events:auto}
+#ts{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);background:#222;color:#fff;padding:10px 18px;border-radius:20px;z-index:30;transition:transform .35s;font-size:14px}#ts.on{transform:translate(-50%,0)}
+.gi{width:64px;height:64px;border-radius:16px;object-fit:cover;background:var(--in);display:grid;place-items:center;font-size:28px;flex:none}
+.cb{height:8px;background:var(--ac);border-radius:6px;transition:width .8s}
+@keyframes gr{from{transform:scaleY(0)}}svg rect{transform-box:fill-box;transform-origin:bottom;animation:gr .7s both}
+.empty{text-align:center;color:var(--mu);padding:26px 10px;font-size:14px}
+ .wallets{align-items:stretch}.wallet{flex:1;min-width:0;background:var(--in);border-radius:15px;padding:12px}.wallet span{display:block;font-size:13px;color:var(--mu)}.wallet b{display:block;font-size:23px;margin-top:5px;overflow-wrap:anywhere}.seg button{font-size:14px;padding:9px 4px}
+ .hugo-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}.hugo-day{background:var(--in);border-radius:10px;text-align:center;padding:8px 2px;font-size:11px;color:var(--mu)}.hugo-day b{display:block;font-size:17px;line-height:1.4}.hugo-day.yes b{color:var(--g)}.hugo-day.no b{color:var(--r)}.hugo-question{background:var(--in);border-radius:15px;padding:13px;margin-top:12px}.hugo-question p{margin:0 0 12px;line-height:1.45}.hugo-question .btn{padding:11px}.hugo-amount{font-size:30px;font-weight:700;margin:6px 0}.hugo-meta{display:flex;justify-content:space-between;align-items:center;gap:8px}.hugo-meta h3{margin:0}.hugo-summary{margin:10px 0}
+
+.tool-choice{width:100%;text-align:right;background:var(--card);color:var(--tx);display:flex;align-items:center;gap:12px;border-radius:18px;padding:16px;margin-bottom:12px;min-height:72px}.tool-choice .ic{font-size:23px}.tool-choice b{display:block;font-size:16px}.tool-choice .mu{display:block;margin-top:4px}.tool-choice .chev{color:var(--mu);font-size:24px}
+.cash-line{display:grid;grid-template-columns:1fr 76px 1fr;gap:8px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0}.cash-line:last-child{border:0}.cash-line input{margin:0;text-align:center;padding:9px;min-width:0;direction:ltr}.cash-line b{text-align:left;font-size:14px}.tool-total{font-size:30px;font-weight:700;margin:6px 0}.tool-summary{background:var(--in);border-radius:14px;padding:13px;margin:10px 0}.tool-summary .row{margin:6px 0}.debt-name{overflow-wrap:anywhere;min-width:0}.debt-actions{margin-top:12px}.debt-history{font-size:13px;color:var(--mu);padding:8px 0;border-bottom:1px solid var(--ln)}#tb button{min-width:0;padding:2px 0;font-size:10px}#tb button span{font-size:20px}.btn:disabled{opacity:.4;cursor:default}
+</style></head><body>
+<div id="v"></div>
+<button id="fab" onclick="txSheet()" aria-label="הוסף">+</button>
+<nav id="tb"></nav><div id="ov" onclick="closeS()"></div><div id="sh"></div><div id="ts"></div>
+<script>
+const K='moneytracker1',$=s=>document.querySelector(s);
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{tx:[],goals:[],rec:null,theme:'auto'};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('השמירה נכשלה, ייתכן שהתמונה גדולה מדי')}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>new Date(s+'T12:00:00');
+const fm=n=>'₪'+Number(n).toLocaleString('he-IL',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CI=['דמי כיס','מתנה','כסף שקיבלתי','אחר','התאמת מזומן'],CO=['אוכל','בילויים','קניות','תחבורה','משחקים','אחר','התאמת מזומן'];
+const EM={'אוכל':'🍔','בילויים':'🎬','קניות':'🛍️','תחבורה':'🚌','משחקים':'🎮','דמי כיס':'💵','מתנה':'🎁','כסף שקיבלתי':'💰','אחר':'✨','חיסכון':'🎯','התאמת מזומן':'💵','החזר חוב':'👥'};
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const sum=t=>S.tx.filter(x=>x.type==t).reduce((a,x)=>a+x.amt,0);
+const bal=()=>sum('in')-sum('out')-sum('save');
+const W={cash:'מזומן',paybox:'PayBox'};
+const walletOf=x=>x.wallet==='paybox'?'paybox':'cash';
+const otherWallet=w=>w==='paybox'?'cash':'paybox';
+const wallets=w=>S.tx.reduce((a,x)=>{
+ const n=Number(x.amt)||0, from=walletOf(x);
+ if(x.type==='move')return a+(from===w?-n:n);
+ if(from!==w)return a;
+ return a+(x.type==='in'?n:x.type==='out'||x.type==='save'?-n:0);
+},0);
+function walletSelect(id,w){return '<select id="'+id+'">'+Object.entries(W).map(([k,l])=>'<option value="'+k+'" '+(k===w?'selected':'')+'>'+l+'</option>').join('')+'</select>'}
+function walletCard(){return '<div class="c"><div class="row sp"><h3>הארנקים שלי</h3><button class="btn s m" onclick="splitSheet()" style="margin-bottom:10px">חלוקת יתרה</button></div><div class="row wallets"><div class="wallet"><span>💵 מזומן</span><b>'+fm(wallets('cash'))+'</b></div><div class="wallet"><span>💳 PayBox</span><b>'+fm(wallets('paybox'))+'</b></div></div><button class="btn s" style="margin-top:12px" onclick="txSheet(null,\'move\')">העבר בין ארנקים</button>'+(!S.walletReady?'<p class="mu">יתרות קודמות משויכות למזומן עד שתבחר חלוקה.</p>':'')+'</div>'}
+function splitSheet(){openS('<h3>חלוקת יתרה בין הארנקים</h3><p class="mu">היתרה הכוללת: '+fm(bal())+'. הזן את היתרה בפועל ב־PayBox. השאר יירשם כמזומן. לא מתבצעת העברה אמיתית.</p><label for="wp">יתרת PayBox (₪)</label><input id="wp" type="number" inputmode="decimal" step="0.01" min="0" value="'+Math.round(wallets('paybox')*100)/100+'"><button class="btn" onclick="saveSplit()">שמור חלוקה</button>')}
+function saveSplit(){const a=parseFloat($('#wp').value),total=Math.round(bal()*100)/100;if(!Number.isFinite(a)||a<0||a>total)return toast('הזן סכום בין 0 ליתרה הכוללת');const d=Math.round((a-wallets('paybox'))*100)/100;if(d)S.tx.push({id:uid(),type:'move',amt:Math.abs(d),wallet:d>0?'cash':'paybox',cat:'העברה',note:'חלוקת יתרה',date:iso()});S.walletReady=true;save();closeS();go(view);toast('נשמר ✓')}
+
+const gs=g=>g.base+S.tx.filter(x=>x.type=='save'&&x.goal==g.id).reduce((a,x)=>a+x.amt,0);
+const fd=s=>pd(s).toLocaleDateString('he-IL',{day:'numeric',month:'short',year:'numeric'});
+let view='home',cur={};
+function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),2200)}
+function applyRec(){if(S.hugo&&S.hugo.enabled){syncHugo();return}syncHugo();const r=S.rec;if(!r||!r.amt)return;let d=pd(r.last);const t=pd(iso());let n=0;
+while(d<t){d.setDate(d.getDate()+1);if(d.getDay()==r.day){S.tx.push({id:uid(),type:'in',amt:r.amt,cat:'דמי כיס',note:'דמי כיס קבועים',date:iso(d),auto:1,wallet:walletOf(r)});n++}}
+r.last=iso();save();if(n)setTimeout(()=>toast('נוספו '+n+' תשלומי דמי כיס קבועים'),600)}
+
+/* Hugo weekly allowance tracking. All dates are local calendar dates. */
+const HUGO_FEE=10;
+function hugoAdd(date,n){const d=pd(date);d.setDate(d.getDate()+n);return iso(d)}
+function hugoWeek(date){return hugoAdd(date,-pd(date).getDay())}
+function hugoDates(w){return Array.from({length:7},(_,i)=>hugoAdd(w,i))}
+function hugoTimeValid(t){return /^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
+function hugoCutoff(){return S.hugo&&hugoTimeValid(S.hugo.time)?S.hugo.time:'18:00'}
+function hugoDue(date,now=new Date()){
+ const today=iso(now),dow=pd(date).getDay();
+ if(dow===6){const hr=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');return date<today||(date===today&&hr>=hugoCutoff())}
+ return date<today
+}
+function hugoPaidLegacy(sat){return S.tx.some(x=>x.type==='in'&&x.date===sat&&(x.auto===1||x.hugoWeek||x.note==='דמי כיס קבועים'))}
+function hugoCalc(w){const no=Object.values(w.answers).filter(x=>x===false).length;return {no,deduction:Math.min(w.base,no*HUGO_FEE),amount:Math.round(Math.max(0,w.base-no*HUGO_FEE)*100)/100}}
+function syncHugo(now=new Date()){
+ const a=S.hugo;if(!a||!a.weeks)return false;
+ const today=iso(now),current=hugoWeek(today);let changed=false,paid=0;
+ if(a.enabled&&S.rec&&S.rec.amt&&Number(S.rec.day)===6){
+  const r=S.rec;
+  for(let w=a.next;w&&w<=current;w=hugoAdd(w,7)){
+   if(!a.weeks[w])a.weeks[w]={base:Number(r.amt),wallet:walletOf(r),answers:{},paid:false};
+   a.next=hugoAdd(w,7);changed=true;
+  }
+  if(r.last!==today){r.last=today;changed=true}
+ }
+ for(const start of Object.keys(a.weeks).sort()){
+  const w=a.weeks[start],days=hugoDates(start),sat=days[6],id='hugo-'+start;
+  if(w.paid||w.ready||!hugoDue(sat,now)||!days.every(d=>typeof w.answers[d]==='boolean'))continue;
+  const result=hugoCalc(w);
+  // The durable week flag and deterministic ID both prevent a second payout.
+  if(S.tx.some(x=>x.id===id||x.hugoWeek===start)||hugoPaidLegacy(sat)){
+   w.paid=true;w.final=result.amount;
+  }else{
+   w.ready=true;w.final=result.amount;paid++;
+  }
+  changed=true;
+ }
+ if(changed)save();
+ if(paid)setTimeout(()=>toast('דמי הכיס השבועיים שלך מוכנים! בחר חלוקה בין הארנקים'),200);
+ return changed;
+}
+function enableHugo(now=new Date()){
+ if(S.hugo&&S.hugo.enabled)return;
+ const r=S.rec;if(!r||!r.amt||Number(r.day)!==6){toast('הגדר דמי כיס קבועים ליום שבת');go('set');return}
+ const today=iso(now),current=hugoWeek(today),sat=hugoAdd(current,6);
+ // Never reprocess an already credited week or rewrite previous transactions.
+ const start=hugoPaidLegacy(sat)||(r.last&&r.last>=sat)?hugoAdd(current,7):current;
+ const old=S.hugo||{};S.hugo={enabled:true,next:start,weeks:old.weeks||{},time:old.time||'18:00'};
+ save();syncHugo(now);go('home');toast('מעקב הוגו הופעל');
+}
+function hugoPending(now=new Date()){
+ const a=S.hugo;if(!a||!a.weeks)return null;
+ for(const start of Object.keys(a.weeks).sort()){
+  const w=a.weeks[start];if(w.paid||w.ready)continue;
+  for(const d of hugoDates(start))if(typeof w.answers[d]!=='boolean'&&hugoDue(d,now))return {start,date:d};
+ }return null
+}
+function hugoAnswer(start,date,yes,now=new Date()){
+ const a=S.hugo,w=a&&a.weeks[start];
+ if(!w||w.paid||w.ready||!hugoDates(start).includes(date)||!hugoDue(date,now)||typeof yes!=='boolean'||typeof w.answers[date]==='boolean')return;
+ w.answers[date]=yes;save();syncHugo(now);go('home');
+}
+function hugoCard(now=new Date()){
+ const a=S.hugo;
+ if(!a||(!a.enabled&&!Object.values(a.weeks||{}).some(w=>!w.paid)))return '<div class="c"><h3>🐶 הטיולים עם הוגו</h3><p class="mu">מעקב שבועי: 10 ₪ פחות מדמי הכיס על כל יום שלא יצאת לטיול. הפעלה לא תשנה עסקאות קודמות.</p><button class="btn" onclick="enableHugo()">הפעל מעקב</button></div>';
+ const pending=hugoPending(now),current=hugoWeek(iso(now)),keys=Object.keys(a.weeks).sort(),start=pending?pending.start:(a.weeks[current]?current:keys.at(-1)),w=a.weeks[start];
+ if(!w)return '<div class="c"><h3>🐶 הטיולים עם הוגו</h3><p class="mu">המעקב יתחיל ביום ראשון הקרוב.</p></div>';
+ const result=hugoCalc(w),ds=hugoDates(start),answered=Object.keys(w.answers).length;
+ const days=ds.map((d,i)=>'<div class="hugo-day '+(w.answers[d]===true?'yes':w.answers[d]===false?'no':'')+'">'+['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][i]+'<b>'+(w.answers[d]===true?'✓':w.answers[d]===false?'×':'·')+'</b></div>').join('');
+ let question='';
+ if(pending){
+  const ds=pending.date,day=pd(ds).getDay(),label=ds===iso(now)?'היום':ds===hugoAdd(iso(now),-1)?'אתמול':'ביום '+DAYS[day];
+  question='<div class="hugo-question"><p><b>האם הוצאת את הוגו לטיול '+label+'?</b><br><span class="mu">'+DAYS[day]+' · '+fd(ds)+'</span></p><div class="row"><button class="btn m f1" style="background:var(--g);color:#101010" onclick="hugoAnswer(\''+start+'\',\''+ds+'\',true)">כן</button><button class="btn d m f1" onclick="hugoAnswer(\''+start+'\',\''+ds+'\',false)">לא · −10 ₪</button></div></div>';
+ }else if(w.ready&&!w.paid)question='<p class="mu g">✓ דמי הכיס מחכים לבחירת חלוקה.</p>';else if(w.paid)question='<p class="mu g">✓ דמי הכיס של השבוע חושבו.</p>'+(w.allocation?'<button class="btn s" style="margin-top:10px" onclick="hugoShare(\''+start+'\')">שלח הודעה לאבא שוב</button>':'');
+ else question='<p class="mu">השאלה הבאה תופיע ביום הבא, ובשבת ב־'+hugoCutoff()+'.</p>';
+ return '<div class="c"><div class="hugo-meta"><h3>🐶 הטיולים עם הוגו</h3><span class="mu">'+answered+'/7 ימים</span></div><p class="mu hugo-summary">'+fd(start)+' – '+fd(ds[6])+'</p>'+days+'<div class="row sp"><span class="mu">דמי כיס שבועיים</span><b>'+fm(w.base)+'</b></div><div class="row sp"><span class="mu">הפחתות</span><b class="r">−'+fm(result.deduction)+'</b></div><div class="hugo-amount">'+fm(result.amount)+'</div><span class="mu">'+(w.paid||w.ready?'סכום שחושב לשבוע':'דמי כיס צפויים, לפני תשובות נוספות')+'</span>'+question+'</div>';
+}
+function hugoSettings(){
+ if(!S.hugo||!S.hugo.enabled)return '<div class="c"><h3>🐶 מעקב הוגו</h3><button class="btn s" onclick="enableHugo()">הפעל מעקב שבועי</button></div>';
+ return '<div class="c"><h3>🐶 מעקב הוגו</h3><label for="ht">שעת שאלת שבת</label><input id="ht" type="time" value="'+hugoCutoff()+'"><button class="btn" onclick="saveHugoTime()">שמור שעה</button><p class="mu">השעה היא שעה מקומית קבועה, לא שעת צאת שבת הלכתית. שאלות שלא נענו יישמרו להשלמה.</p></div>';
+}
+function saveHugoTime(){const v=$('#ht').value;if(!hugoTimeValid(v))return toast('בחר שעה תקינה');S.hugo.time=v;save();syncHugo();toast('נשמר ✓');go('set')}
+function cancelRec(){
+ if(S.hugo&&S.hugo.enabled){S.hugo.enabled=false;S.hugo.next=null}
+ S.rec=null;save();toast('דמי כיס קבועים בוטלו; שבועות שכבר התחילו נשמרו');go('set');
+}
+
+
+/* Weekly allowance allocation and optional WhatsApp message. No real money transfer. */
+const pendingHugoPrompted=new Set();
+function hugoReadyWeeks(){return Object.entries(S.hugo?.weeks||{}).filter(([_,w])=>w.ready&&!w.paid).sort(([a],[b])=>a.localeCompare(b))}
+function hugoReadyCards(){
+ const ready=hugoReadyWeeks();
+ return ready.map(([start,w])=>'<div class="c"><h3>💸 דמי הכיס השבועיים שלך מוכנים!</h3><div class="hugo-amount">'+fm(w.final)+'</div><p class="mu">שבוע '+fd(start)+' – '+fd(hugoAdd(start,6))+' · בחר איפה לרשום את הכסף.</p><button class="btn" onclick="hugoSplit(\''+start+'\')">בחר חלוקה</button></div>').join('');
+}
+function maybeHugoPrompt(){
+ if(document.body.classList.contains('so'))return;
+ const next=hugoReadyWeeks().find(([start])=>!pendingHugoPrompted.has(start));
+ if(next){pendingHugoPrompted.add(next[0]);hugoSplit(next[0])}
+}
+function hugoSplit(start){
+ const w=S.hugo?.weeks?.[start];if(!w||!w.ready||w.paid)return;
+ pendingHugoPrompted.add(start);
+ const total=Math.round(w.final*100),initial=w.wallet==='paybox'?0:total;
+ openS('<h3>💸 דמי הכיס שלך מוכנים!</h3><div class="hugo-amount">'+fm(total/100)+'</div><p class="mu">בחר כמה יירשם בכל ארנק. הסכומים יחד חייבים להיות שווים לדמי הכיס.</p><div class="seg"><button onclick="hugoPreset(\'cash\')">הכל במזומן</button><button onclick="hugoPreset(\'paybox\')">הכל ב־PayBox</button></div><label for="hc">מזומן (₪)</label><input id="hc" type="number" inputmode="decimal" min="0" step=".01" max="'+total/100+'" value="'+initial/100+'" oninput="hugoComplement(\'cash\')"><label for="hp">PayBox (₪)</label><input id="hp" type="number" inputmode="decimal" min="0" step=".01" max="'+total/100+'" value="'+(total-initial)/100+'" oninput="hugoComplement(\'paybox\')"><p id="he" class="mu">סך הכול: '+fm(total/100)+'</p><button id="ha" class="btn" onclick="hugoAllocate(\''+start+'\')">אשר חלוקה</button><button class="btn s" onclick="closeS()">לא עכשיו</button><p class="mu">הרישום באפליקציה אינו העברה כספית אמיתית.</p>');
+ $('#sh').dataset.hugoStart=start;
+}
+function hugoCents(value){
+ const s=String(value).trim();
+ if(!/^\d+(?:\.\d{1,2})?$/.test(s))return null;
+ const n=Math.round(Number(s)*100);return Number.isSafeInteger(n)?n:null;
+}
+function hugoPreset(wallet){
+ const w=S.hugo?.weeks?.[$('#sh').dataset.hugoStart];if(!w||w.paid)return;
+ $('#hc').value=wallet==='cash'?String(w.final):'0';hugoComplement('cash');
+}
+function hugoComplement(from){
+ const w=S.hugo?.weeks?.[$('#sh').dataset.hugoStart];if(!w||w.paid)return;
+ const total=Math.round(w.final*100),source=$(from==='cash'?'#hc':'#hp'),other=$(from==='cash'?'#hp':'#hc');
+ const n=hugoCents(source.value),ok=n!==null&&n<=total;
+ if(ok)other.value=String((total-n)/100);
+ $('#ha').disabled=!ok;$('#he').textContent=ok?'סך הכול: '+fm(total/100):'הזן סכום בין 0 ל־'+fm(total/100);
+}
+function hugoAllocate(start){
+ const w=S.hugo?.weeks?.[start];if(!w||!w.ready||w.paid)return;
+ const cash=hugoCents($('#hc').value),paybox=hugoCents($('#hp').value),total=Math.round(w.final*100),sat=hugoAdd(start,6);
+ if(cash===null||paybox===null||cash+paybox!==total)return toast('סכום החלוקה אינו תואם לדמי הכיס');
+ if(S.tx.some(x=>x.hugoWeek===start||x.id==='hugo-'+start)||hugoPaidLegacy(sat)){w.paid=true;save();closeS();go('home');return toast('דמי הכיס כבר נרשמו')}
+ for(const [wallet,n] of [['cash',cash],['paybox',paybox]])if(n>0)S.tx.push({id:'hugo-'+start+'-'+wallet,type:'in',amt:n/100,cat:'דמי כיס',note:'דמי כיס · טיולים עם הוגו',date:sat,auto:1,wallet,hugoWeek:start});
+ w.paid=true;w.allocation={cash:cash/100,paybox:paybox/100};
+ save();pendingHugoPrompted.add(start);go('home');hugoShare(start);
+}
+function parentPhone(raw){
+ let n=String(raw||'').trim().replace(/[\s()+-]/g,'');
+ if(n.startsWith('00'))n=n.slice(2);
+ else if(/^0\d{8,9}$/.test(n))n='972'+n.slice(1);
+ return /^[1-9]\d{7,14}$/.test(n)?n:'';
+}
+function parentSettings(){
+ return '<div class="c"><h3>💬 הודעה לאבא</h3><label for="pp">מספר טלפון (כולל קידומת אם בחו״ל)</label><input id="pp" type="tel" dir="ltr" autocomplete="off" placeholder="05X-XXXXXXX" value="'+esc(S.parentPhone||'')+'"><button class="btn" onclick="saveParentPhone()">שמור מספר</button><p class="mu">המספר נשמר במכשיר בלבד. WhatsApp ייפתח עם הודעה מוכנה, ואתה תאשר שליחה.</p></div>';
+}
+function saveParentPhone(){
+ const raw=$('#pp').value.trim(),phone=parentPhone(raw);
+ if(raw&&!phone)return toast('הזן מספר טלפון תקין');
+ S.parentPhone=phone;save();go('set');toast('נשמר ✓');
+}
+function hugoMessage(start){
+ const w=S.hugo?.weeks?.[start];if(!w?.allocation)return '';
+ return 'אבא, דמי הכיס שלי השבוע הם '+fm(w.final)+'.\n\n💵 מזומן: '+fm(w.allocation.cash)+'\n💳 PayBox: '+fm(w.allocation.paybox)+'\n\nתודה!';
+}
+function hugoShare(start){
+ const message=hugoMessage(start);if(!message)return;
+ const phone=parentPhone(S.parentPhone),url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+ openS('<h3>לשלוח הודעה לאבא?</h3><div style="background:var(--in);white-space:pre-wrap;border-radius:14px;padding:15px;line-height:1.65;margin:12px 0">'+esc(message)+'</div><a class="btn" style="display:block;text-decoration:none;text-align:center;background:#168648;color:#fff;margin-bottom:10px" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" onclick="closeS()">פתח ב־WhatsApp</a><button class="btn s" onclick="closeS()">לא עכשיו</button><p class="mu">'+(phone?'נפתחת השיחה עם אבא. לחץ שליחה ב־WhatsApp.':'לא הוגדר מספר אבא. תוכל לבחור את איש הקשר ב־WhatsApp או להגדיר מספר בהגדרות.')+'</p>');
+}
+
+function theme(){const h=document.documentElement;S.theme=='auto'?h.removeAttribute('data-theme'):h.dataset.theme=S.theme;
+const d=S.theme=='dark'||(S.theme=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);$('#tc').content=d?'#000000':'#f2f2f7'}
+function fc(g){const rem=g.price-gs(g);if(rem<=0)return'🎉 היעד הושג!';let w=0,b='';
+if(S.rec&&S.rec.amt){w=S.rec.amt;b=S.hugo&&S.hugo.enabled?'לפי דמי הכיס המלאים, לפני הפחתות הוגו':'אם תפריש את כל דמי הכיס'}
+else{const d=S.tx.filter(x=>x.type=='save'&&x.goal==g.id).sort((a,b)=>a.date<b.date?-1:1);
+if(d.length){const days=Math.max(7,(Date.now()-pd(d[0].date))/864e5);w=d.reduce((a,x)=>a+x.amt,0)/days*7;b='לפי קצב ההפקדות שלך'}}
+if(!w)return'הגדר דמי כיס קבועים או הפקד לחיסכון כדי לקבל תחזית';
+const dt=new Date();dt.setDate(dt.getDate()+Math.ceil(rem/w*7));
+return 'צפי להגיע ליעד ב־'+dt.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'})+' ('+b+')'}
+const txRow=x=>{if(x.type==='move')return '<div class="tx" onclick="txSheet(\''+x.id+'\')"><div class="ic">↔️</div><div class="f1"><b>'+esc(x.note||'העברה בין ארנקים')+'</b><span class="mu">'+'מ־'+W[walletOf(x)]+' אל '+W[otherWallet(walletOf(x))]+' · '+fd(x.date)+'</span></div><b>'+fm(x.amt)+'</b></div>';const g=x.type=='save'&&S.goals.find(g=>g.id==x.goal);
+return `<div class="tx" onclick="txSheet('${x.id}')"><div class="ic">${EM[x.cat]||'✨'}</div><div class="f1"><b>${esc(x.note||(g?g.name:x.cat))}</b><span class="mu">${esc(g?'חיסכון: '+g.name:x.cat)} · ${W[walletOf(x)]} · ${fd(x.date)}</span></div><b class="${x.type=='in'?'g':x.type=='out'?'r':''}">${x.type=='in'?'+':'−'}${fm(x.amt)}</b></div>`};
+const sorted=()=>[...S.tx].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.id<b.id?1:-1);
+const goalCard=g=>{const s=gs(g),p=Math.min(100,s/g.price*100);
+return `<div class="c"><div class="row">${g.img?`<img class="gi" src="${g.img}">`:'<div class="gi">🎯</div>'}<div class="f1"><b>${esc(g.name)}</b><div class="mu">${fm(s)} מתוך ${fm(g.price)}</div></div><b>${Math.round(p)}%</b></div>
+<div class="bar"><i data-w="${p}"></i></div><div class="mu">${s>=g.price?'':'נשאר להשיג: '+fm(g.price-s)+' · '}${fc(g)}</div>
+<div class="row" style="margin-top:12px"><button class="btn m f1" onclick="txSheet(null,'save','${g.id}')">הפקד</button><button class="btn s m f1" onclick="goalSheet('${g.id}')">ערוך</button></div></div>`};
+function chart(){const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(iso(d).slice(0,7))}
+const v=ms.map(m=>['in','out','save'].map(t=>S.tx.filter(x=>x.type==t&&x.date.startsWith(m)).reduce((a,x)=>a+x.amt,0)));
+const mx=Math.max(1,...v.flat()),col=['var(--g)','var(--r)','var(--ac)'];let s='<svg viewBox="0 0 340 165" width="100%">';
+ms.forEach((m,i)=>{const gx=290-i*55;v[i].forEach((a,j)=>{const h=a/mx*115;s+=`<rect x="${gx+j*15}" y="${130-h}" width="12" height="${Math.max(h,a?2:0)}" rx="4" fill="${col[j]}" style="animation-delay:${i*.07}s"/>`});
+s+=`<text x="${gx+21}" y="150" text-anchor="middle" font-size="11" fill="#8a8a8e">${pd(m+'-01').toLocaleDateString('he-IL',{month:'short'})}</text>`});return s+'</svg>'}
+
+/* Personal tools: all amounts are calculated in integer agorot. */
+const CASH_DENOMS=[20000,10000,5000,2000,1000,500,200,100,50,10];
+const cashLabel=n=>n>=100?fm(n/100):n+' אג׳';
+const cents=n=>Math.round(Number(n)*100);
+const cashCounts=()=>S.cashCounts||{};
+const debts=()=>Array.isArray(S.debts)?S.debts:[];
+const debtRemaining=d=>Math.max(0,d.amount-(d.payments||[]).reduce((a,p)=>a+p.amount,0));
+function toolsPage(){
+ const ds=debts(),incoming=ds.filter(d=>d.direction==='in').reduce((a,d)=>a+debtRemaining(d),0),outgoing=ds.filter(d=>d.direction==='out').reduce((a,d)=>a+debtRemaining(d),0);
+ return '<h1>כלים</h1><div style="padding:0 16px">'+[
+ ['💵','ספירת מזומן','ספור שטרות ומטבעות ועדכן את הארנק','cashPage'],
+ ['🛍️','סימולטור רכישות','בדוק את ההשפעה על היתרה והחיסכון','purchasePage'],
+ ['👥','חובות','חייבים לי '+fm(incoming/100)+' · אני חייב '+fm(outgoing/100),'debtPage']
+ ].map(([i,t,d,v])=>'<button class="tool-choice" onclick="go(\''+v+'\')"><span class="ic">'+i+'</span><span class="f1"><b>'+t+'</b><small class="mu">'+d+'</small></span><span class="chev">‹</span></button>').join('')+'</div>';
+}
+function toolHeader(title){return '<div class="row sp" style="margin:8px 16px 14px"><h1 style="margin:0;font-size:28px">'+title+'</h1><button class="btn s m" onclick="go(\'tools\')">חזרה ›</button></div>'}
+function cashPage(){
+ const counts=cashCounts();
+ return toolHeader('ספירת מזומן')+'<div class="c"><h3>שטרות ומטבעות</h3><div class="row sp mu"><span>ערך</span><span>כמות</span><span>סכום</span></div>'+CASH_DENOMS.map(n=>'<div class="cash-line"><span>'+cashLabel(n)+'</span><input aria-label="כמות '+cashLabel(n)+'" id="cn'+n+'" type="number" inputmode="numeric" min="0" max="999999" step="1" value="'+(counts[n]||'')+'" placeholder="0" oninput="cashPreview()"><b id="ct'+n+'">'+fm((counts[n]||0)*n/100)+'</b></div>').join('')+'<div class="tool-summary"><span class="mu">סך המזומן שספרת</span><div class="tool-total" id="cash-total">₪0</div><div class="row sp"><span class="mu">יתרה רשומה</span><b>'+fm(wallets('cash'))+'</b></div><div class="row sp"><span class="mu">הפרש</span><b id="cash-diff">—</b></div></div><button class="btn" id="cash-update" onclick="confirmCash()">עדכן יתרת מזומן</button><button class="btn s" style="margin-top:8px" onclick="clearCash()">אפס ספירה</button><p class="mu">הספירה נשמרת אוטומטית. עדכון היתרה מוסיף עסקת התאמה בלבד, בלי לשנות את PayBox.</p></div>';
+}
+function readCash(){
+ const o={};let total=0,valid=true;
+ for(const n of CASH_DENOMS){const f=$('#cn'+n),raw=f.value.trim(),q=raw===''?0:Number(raw),ok=(raw===''||/^\d+$/.test(raw))&&Number.isSafeInteger(q)&&q>=0&&q<=999999;valid=valid&&ok;o[n]=ok?q:0;total+=o[n]*n;$('#ct'+n).textContent=ok?fm(o[n]*n/100):'—'}
+ return {o,total,valid};
+}
+function cashPreview(){const a=readCash();$('#cash-total').textContent=a.valid?fm(a.total/100):'כמות לא תקינה';const diff=a.total-cents(wallets('cash'));$('#cash-diff').textContent=a.valid?(diff>0?'+':diff<0?'−':'')+fm(Math.abs(diff)/100):'—';$('#cash-update').disabled=!a.valid;if(a.valid){S.cashCounts=a.o;save()}return a}
+function clearCash(){for(const n of CASH_DENOMS)$('#cn'+n).value='';cashPreview()}
+function confirmCash(){
+ const a=cashPreview();if(!a.valid)return;const diff=a.total-cents(wallets('cash'));if(!diff)return toast('יתרת המזומן כבר תואמת');
+ openS('<h3>עדכון יתרת מזומן</h3><p>היתרה תתעדכן מ־'+fm(wallets('cash'))+' ל־'+fm(a.total/100)+'.</p><p class="mu">תירשם '+(diff>0?'הכנסה':'הוצאה')+' מסוג התאמת מזומן בסך '+fm(Math.abs(diff)/100)+'.</p><button class="btn" onclick="applyCash('+a.total+')">אשר עדכון</button><button class="btn s" style="margin-top:8px" onclick="closeS()">ביטול</button>');
+}
+function applyCash(total){if(!Number.isSafeInteger(total)||total<0)return;const diff=total-cents(wallets('cash'));if(diff)S.tx.push({id:uid(),type:diff>0?'in':'out',amt:Math.abs(diff)/100,wallet:'cash',cat:'התאמת מזומן',note:'התאמת יתרה לפי ספירת מזומן',date:iso()});save();closeS();go('cashPage');toast('יתרת המזומן עודכנה ✓')}
+function purchasePage(){
+ const active=S.goals.filter(g=>gs(g)<g.price);
+ return toolHeader('סימולטור רכישות')+'<div class="c"><label>שם המוצר (לא חובה)</label><input id="sim-name" placeholder="מה תרצה לקנות?"><label>מחיר (₪)</label><input id="sim-price" type="number" min="0" step=".01" inputmode="decimal" placeholder="0" oninput="purchasePreview()"><label>מאיפה תשלם?</label><select id="sim-wallet" onchange="purchasePreview()"><option value="all">כל היתרה</option><option value="cash">מזומן</option><option value="paybox">PayBox</option></select><label>השפעה על יעד חיסכון</label><select id="sim-goal" onchange="purchasePreview()"><option value="">ללא יעד</option>'+active.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('')+'</select><div id="sim-result"></div><p class="mu">סימולציה בלבד. לא נוצרת עסקה והיתרה לא משתנה.</p></div>';
+}
+function purchaseCalc(price,available,goal,weekly){
+ const balance=cents(bal()),after=balance-price;
+ const result={after,availableAfter:available-price,can:price<=available&&price<=balance};
+ if(goal){const target=Math.max(0,cents(goal.price-gs(goal)));result.beforeNeed=Math.max(0,target-Math.max(0,balance));result.afterNeed=Math.max(0,target-Math.max(0,after));if(weekly>0){result.beforeDays=Math.ceil(result.beforeNeed/weekly*7);result.afterDays=Math.ceil(result.afterNeed/weekly*7);result.delay=result.afterDays-result.beforeDays}}
+ return result;
+}
+function purchasePreview(){
+ const raw=$('#sim-price').value,p=hugoCents(raw),el=$('#sim-result');if(p===null||p<=0){el.innerHTML='<div class="empty">הזן מחיר כדי לראות תוצאה</div>';return}
+ const wallet=$('#sim-wallet').value,available=cents(wallet==='all'?bal():wallets(wallet)),g=S.goals.find(g=>g.id===$('#sim-goal').value),weekly=cents(S.rec?.amt||0),r=purchaseCalc(p,available,g,weekly);
+ let h='<div class="tool-summary"><span class="mu">יתרה כוללת אחרי הרכישה</span><div class="tool-total '+(r.after<0?'r':'')+'">'+fm(r.after/100)+'</div><div class="row sp"><span class="mu">יתרה לפני</span><b>'+fm(bal())+'</b></div>'+(wallet!=='all'?'<div class="row sp"><span class="mu">נותר ב־'+W[wallet]+'</span><b>'+fm(r.availableAfter/100)+'</b></div>':'')+'<p class="'+(r.can?'g':'r')+'">'+(r.can?'✓ יש מספיק כסף':'אין מספיק כסף לרכישה מהיתרה שבחרת')+'</p></div>';
+ if(g&&r.can){h+='<div class="tool-summary"><h3>'+esc(g.name)+'</h3><div class="row sp"><span class="mu">חסר לאחר שימוש ביתרה הפנויה</span><b>'+fm(r.afterNeed/100)+'</b></div>'+(r.delay!==undefined?'<div class="row sp"><span class="mu">עיכוב משוער ביעד</span><b class="'+(r.delay?'r':'g')+'">'+r.delay+' ימים</b></div><div class="row sp"><span class="mu">לפני / אחרי</span><b>'+r.beforeDays+' / '+r.afterDays+' ימים</b></div><p class="mu">בהנחה שכל היתרה הפנויה ודמי הכיס המלאים מיועדים ליעד, ללא הוצאות או הפחתות הוגו נוספות. זו הערכה לפי קצב שבועי, לא תאריך תשלום מדויק.</p>':'<p class="mu">הגדר דמי כיס שבועיים להצגת זמן משוער.</p>')+'</div>'}
+ el.innerHTML=h;
+}
+function debtPage(){
+ const ds=debts(),incoming=ds.filter(d=>d.direction==='in').reduce((a,d)=>a+debtRemaining(d),0),outgoing=ds.filter(d=>d.direction==='out').reduce((a,d)=>a+debtRemaining(d),0);
+ return toolHeader('חובות')+'<div class="c"><div class="row wallets"><div class="wallet"><span>חייבים לי</span><b class="g">'+fm(incoming/100)+'</b></div><div class="wallet"><span>אני חייב</span><b class="r">'+fm(outgoing/100)+'</b></div></div><button class="btn" style="margin-top:12px" onclick="debtSheet()">+ חוב חדש</button><p class="mu">רישום חוב לא משנה את היתרה. רק החזר בפועל נרשם כעסקה.</p></div>'+((ds.length?['in','out'].map(dir=>{const list=ds.filter(d=>d.direction===dir);return list.length?'<h3 style="margin:18px 20px 9px">'+(dir==='in'?'חייבים לי':'אני חייב')+'</h3>'+list.map(debtCard).join(''):''}).join(''):'<div class="empty">אין חובות רשומים</div>'));
+}
+function debtCard(d){
+ const remaining=debtRemaining(d);
+ return '<div class="c"><div class="row sp"><div class="f1 debt-name"><b>'+esc(d.name)+'</b><div class="mu">'+esc(d.reason||'ללא הערה')+' · '+fd(d.date)+'</div></div><b class="'+(remaining?(d.direction==='in'?'g':'r'):'mu')+'">'+fm(remaining/100)+'</b></div><div class="bar"><i data-w="'+Math.min(100,(d.amount-remaining)/d.amount*100)+'"></i></div><div class="mu">'+(remaining?'נותר מתוך '+fm(d.amount/100):'✓ הוחזר במלואו')+'</div>'+((d.payments||[]).map(p=>'<div class="debt-history">'+fd(p.date)+' · '+fm(p.amount/100)+' · '+W[p.wallet]+'</div>').join(''))+'<div class="row debt-actions">'+(remaining?'<button class="btn m f1" onclick="repaySheet(\''+d.id+'\')">רשום החזר</button>':'')+'<button class="btn s m f1" onclick="debtDetails(\''+d.id+'\')">פרטים</button></div></div>';
+}
+function debtSheet(){openS('<h3>חוב חדש</h3><label>סוג החוב</label><select id="d-dir"><option value="in">חייבים לי כסף</option><option value="out">אני חייב כסף</option></select><label>שם</label><input id="d-name" maxlength="80" placeholder="למי / ממי?"><label>סכום (₪)</label><input id="d-amt" type="number" min=".01" step=".01" inputmode="decimal"><label>סיבה (לא חובה)</label><input id="d-reason" maxlength="160"><label>תאריך</label><input id="d-date" type="date" value="'+iso()+'"><p class="mu">רישום חוב קיים בלבד, ללא תנועת כסף.</p><button class="btn" onclick="saveDebt()">שמור חוב</button>')}
+function saveDebt(){if(!document.body.classList.contains('so'))return;const name=$('#d-name').value.trim(),amount=hugoCents($('#d-amt').value),direction=$('#d-dir').value;if(!name||amount===null||amount<=0||!['in','out'].includes(direction))return toast('הזן שם וסכום תקין');if(!Array.isArray(S.debts))S.debts=[];S.debts.push({id:uid(),name,amount,direction,reason:$('#d-reason').value.trim(),date:$('#d-date').value||iso(),payments:[]});save();closeS();go('debtPage');toast('החוב נשמר ✓')}
+function repaySheet(id){const d=debts().find(d=>d.id===id),remaining=d&&debtRemaining(d);if(!remaining)return;openS('<h3>החזר חוב · '+esc(d.name)+'</h3><p class="mu">יתרה לחוב: '+fm(remaining/100)+'</p><label>סכום שהוחזר (₪)</label><input id="d-pay" type="number" inputmode="decimal" min=".01" step=".01" max="'+remaining/100+'" value="'+remaining/100+'"><label>'+(d.direction==='in'?'לאיזה ארנק התקבל הכסף?':'מאיזה ארנק שולם הכסף?')+'</label>'+walletSelect('d-wallet','cash')+'<p class="mu">ייווצר רישום '+(d.direction==='in'?'הכנסה':'הוצאה')+' בארנק שנבחר.</p><button class="btn" onclick="repayDebt(\''+id+'\')">אשר החזר</button>')}
+function repayDebt(id){
+ if(!document.body.classList.contains('so'))return;
+ const d=debts().find(d=>d.id===id);if(!d)return;const amount=hugoCents($('#d-pay').value),wallet=$('#d-wallet').value;
+ if(amount===null||amount<=0||amount>debtRemaining(d)||!Object.hasOwn(W,wallet))return toast('הזן סכום עד ליתרת החוב');
+ if(d.direction==='out'&&amount>cents(wallets(wallet)))return toast('אין מספיק כסף בארנק שנבחר');
+ const txid=uid(),date=iso();d.payments.push({id:txid,amount,wallet,date});S.tx.push({id:txid,type:d.direction,amt:amount/100,wallet,cat:'החזר חוב',note:'החזר חוב · '+d.name,date,debtId:d.id});save();closeS();go('debtPage');toast('ההחזר נרשם ✓');
+}
+function debtDetails(id){const d=debts().find(d=>d.id===id);if(!d)return;const p=(d.payments||[]).at(-1);openS('<h3>'+esc(d.name)+'</h3><p>סכום מקורי: '+fm(d.amount/100)+'<br>נותר: '+fm(debtRemaining(d)/100)+'</p>'+(p?'<button class="btn d" onclick="dbl(this,()=>undoDebt(\''+id+'\',\''+p.id+'\'))">בטל החזר אחרון</button><p class="mu">פעולה זו תבטל גם את העסקה המתאימה בארנק. לאחר ביטול כל ההחזרים ניתן למחוק את החוב.</p>':'<button class="btn d" onclick="dbl(this,()=>deleteDebt(\''+id+'\'))">מחק חוב</button>')+'<button class="btn s" style="margin-top:8px" onclick="closeS()">סגור</button>')}
+function undoDebt(id,txid){const d=debts().find(d=>d.id===id);if(!d||d.payments.at(-1)?.id!==txid)return;d.payments.pop();S.tx=S.tx.filter(t=>t.id!==txid);save();closeS();go('debtPage');toast('ההחזר בוטל')}
+function deleteDebt(id){const d=debts().find(d=>d.id===id);if(!d||(d.payments||[]).length)return;S.debts=debts().filter(x=>x.id!==id);save();closeS();go('debtPage');toast('החוב נמחק')}
+
+const V={
+tools:toolsPage,cashPage,purchasePage,debtPage,
+home(){const g=S.goals.find(g=>gs(g)<g.price);const rc=sorted().slice(0,4);
+return `<h1>Money Tracker</h1><div class="hero"><small>יתרה נוכחית</small><div class="big" id="bn">${fm(bal())}</div><div class="row"><div class="chip"><small>הכנסות</small>${fm(sum('in'))}</div><div class="chip"><small>הוצאות</small>${fm(sum('out'))}</div><div class="chip"><small>חסכונות</small>${fm(S.goals.reduce((a,g)=>a+gs(g),0))}</div></div></div>
+${hugoReadyCards()}
+${walletCard()}
+<div id="hugo-live">${hugoCard()}</div>
+${g?`<div class="c"><h3>היעד הקרוב</h3><div class="row sp"><b>${esc(g.name)}</b><b>${Math.round(gs(g)/g.price*100)}%</b></div><div class="bar"><i data-w="${gs(g)/g.price*100}"></i></div><div class="mu">נשאר ${fm(g.price-gs(g))} · ${fc(g)}</div></div>`:''}
+<div class="c"><h3>עסקאות אחרונות</h3>${rc.length?rc.map(txRow).join(''):'<div class="empty">עדיין אין עסקאות.<br>לחץ על + כדי להוסיף הכנסה, הוצאה או חיסכון.</div>'}</div>`},
+tx(){const l=sorted();return `<h1>עסקאות</h1><div class="c">${l.length?l.map(txRow).join(''):'<div class="empty">אין עסקאות עדיין</div>'}</div>`},
+goals(){return `<h1>יעדי חיסכון</h1>${S.goals.map(goalCard).join('')||'<div class="empty">עדיין אין יעדים.<br>הגדר מוצר שאתה רוצה לקנות.</div>'}<div style="padding:0 16px"><button class="btn" onclick="goalSheet()">+ יעד חדש</button></div>`},
+stats(){const ex={};S.tx.filter(x=>x.type=='out').forEach(x=>ex[x.cat]=(ex[x.cat]||0)+x.amt);const e=Object.entries(ex).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;
+return `<h1>סטטיסטיקה</h1><div class="c"><h3>6 חודשים אחרונים</h3>${chart()}<div class="row" style="justify-content:center;font-size:13px"><span class="g">● הכנסות</span><span class="r">● הוצאות</span><span style="color:var(--ac)">● חיסכון</span></div></div>
+<div class="c"><h3>הוצאות לפי קטגוריה</h3>${e.length?e.map(([k,a])=>`<div class="row sp" style="margin-top:10px"><span>${EM[k]||''} ${esc(k)}</span><b>${fm(a)}</b></div><div class="bar"><i data-w="${a/mx*100}" style="background:var(--r)"></i></div>`).join(''):'<div class="empty">אין הוצאות להצגה</div>'}</div>`},
+set(){const r=S.rec;return `<h1>הגדרות</h1><div class="c"><h3>דמי כיס קבועים</h3><label>סכום שבועי (₪)</label><input id="ra" type="number" inputmode="decimal" value="${r?r.amt:''}" placeholder="0"><label>יום קבלה</label><select id="rd">${DAYS.map((d,i)=>`<option value="${i}" ${r&&r.day==i?'selected':''}>${d}</option>`).join('')}</select>
+<label>ארנק לקבלת דמי כיס</label>${walletSelect("rw",r?walletOf(r):"cash")}<button class="btn" onclick="setRec()">שמור</button>${r?'<button class="btn d" style="margin-top:8px" onclick="cancelRec()">בטל דמי כיס קבועים</button>':''}<p class="mu">${S.hugo&&S.hugo.enabled?"לאחר סיום המעקב בשבת בערב תבחר כמה לרשום במזומן וב־PayBox. שינוי הסכום ייכנס לתוקף בשבוע הבא.":"ההכנסה תתווסף אוטומטית בכל פתיחה של האפליקציה, גם על שבועות שהוחמצו."}</p></div>
+${hugoSettings()}
+${parentSettings()}
+<div class="c"><h3>מראה</h3><div class="seg">${[['auto','אוטומטי'],['light','בהיר'],['dark','כהה']].map(([k,l])=>`<button class="${S.theme==k?'on':''}" onclick="S.theme='${k}';save();theme();go('set')">${l}</button>`).join('')}</div></div>
+<div class="c"><h3>נתונים</h3><button class="btn d" onclick="dbl(this,()=>{S={tx:[],goals:[],rec:null,theme:S.theme};save();toast('הנתונים נמחקו');go('home')})">מחק את כל הנתונים</button></div>`}};
+const TABS=[['home','🏠','ראשי'],['tx','🧾','עסקאות'],['goals','🎯','יעדים'],['stats','📊','סטטיסטיקה'],['tools','🧰','כלים'],['set','⚙️','הגדרות']];
+function go(v){view=v;$('#tb').innerHTML=TABS.map(t=>`<button class="${(t[0]==v||(t[0]==='tools'&&['cashPage','purchasePage','debtPage'].includes(v)))?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+const e=$('#v');e.innerHTML='<div class="pg">'+V[v]()+'</div>';e.scrollTop=0;
+setTimeout(()=>e.querySelectorAll('[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),60);
+if(v==='cashPage')cashPreview();if(v==='purchasePage')purchasePreview();
+if(v=='home'){count($('#bn'),bal());maybeHugoPrompt()}}
+function count(el,to){const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.textContent=fm(to*e);if(k<1)requestAnimationFrame(f)})(t0)}
+function dbl(b,fn){if(b.dataset.a){fn();return}b.dataset.a=1;const o=b.textContent;b.textContent='לחץ שוב לאישור';setTimeout(()=>{delete b.dataset.a;b.textContent=o},2500)}
+function openS(h){$('#sh').innerHTML=h;document.body.classList.add('so')}
+function closeS(){document.body.classList.remove('so')}
+function catField(ty,sel){if(ty==='move')return '<p class="mu">הסכום יירשם בארנק השני, בלי לשנות את היתרה הכוללת. לא מתבצעת העברה אמיתית.</p>';if(ty=='save')return S.goals.length?'<select id="fc">'+S.goals.map(g=>`<option value="${g.id}" ${g.id==sel?'selected':''}>${esc(g.name)}</option>`).join('')+'</select>':'<p class="mu">הוסף קודם יעד חיסכון בלשונית יעדים</p>';
+return '<select id="fc">'+(ty=='in'?CI:CO).map(c=>`<option ${c==sel?'selected':''}>${c}</option>`).join('')+'</select>'}
+function setTy(k){cur.ty=k;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('#cf').innerHTML=catField(k);$('#wl').textContent=k==='move'?'מאיזה ארנק להעביר?':k==='in'?'לאיזה ארנק נכנס הכסף?':'מאיזה ארנק?';$('#cl').style.display=k==='move'?'none':''}
+function txSheet(id,ty,goal){const linked=id&&S.tx.find(x=>x.id===id&&x.debtId);if(linked){go('debtPage');return debtDetails(linked.debtId)}const t=id&&S.tx.find(x=>x.id==id)||{};cur={id:t.id,ty:t.type||ty||'out'};
+openS(`<h3>${t.id?'עריכת עסקה':'עסקה חדשה'}</h3><div class="seg">${[['in','הכנסה'],['out','הוצאה'],['save','חיסכון'],['move','העברה']].map(([k,l])=>`<button data-k="${k}" class="${k==cur.ty?'on':''}" onclick="setTy('${k}')">${l}</button>`).join('')}</div>
+<label>סכום (₪)</label><input id="fa" type="number" inputmode="decimal" value="${t.amt||''}" placeholder="0"><label id="wl">${cur.ty==="move"?"מאיזה ארנק להעביר?":cur.ty==="in"?"לאיזה ארנק נכנס הכסף?":"מאיזה ארנק?"}</label>${walletSelect("fw",walletOf(t))}<label id="cl" style="display:${cur.ty==="move"?"none":""}">קטגוריה</label><div id="cf">${catField(cur.ty,t.type=='save'?t.goal:t.cat||goal)}</div>
+<label>הערה (לא חובה)</label><input id="fn" value="${esc(t.note||'')}"><label>תאריך</label><input id="fd" type="date" value="${t.date||iso()}">
+<button class="btn" onclick="saveTx()">שמור</button>${t.id?'<button class="btn d" style="margin-top:8px" onclick="dbl(this,delTx)">מחק עסקה</button>':''}`)}
+function saveTx(){const a=parseFloat($('#fa').value);if(!Number.isFinite(a)||!(a>0))return toast('הכנס סכום תקין');const c=$('#fc');if(!c&&cur.ty!=='move')return toast('אין יעד לחיסכון');
+const o={type:cur.ty,amt:Math.round(a*100)/100,note:$('#fn').value.trim(),date:$('#fd').value||iso(),wallet:$('#fw').value};
+if(cur.ty=='save'){o.goal=c.value;o.cat='חיסכון'}else if(cur.ty==='move'){o.cat='העברה';const old=S.tx.find(x=>x.id===cur.id);let available=wallets(o.wallet);if(old){if(old.type==='move')available+=walletOf(old)===o.wallet?old.amt:-old.amt;else if(walletOf(old)===o.wallet)available-=old.type==='in'?old.amt:-old.amt}if(o.amt>Math.round(available*100)/100)return toast('אין מספיק כסף בארנק הזה')}else o.cat=c.value;
+if(cur.id){const i=S.tx.findIndex(x=>x.id===cur.id);if(i<0)return;S.tx[i]={id:cur.id,...o}}else S.tx.push({id:uid(),...o});
+save();closeS();go(view);toast('נשמר ✓')}
+function delTx(){S.tx=S.tx.filter(x=>x.id!=cur.id);save();closeS();go(view);toast('נמחק')}
+function goalSheet(id){const g=id&&S.goals.find(x=>x.id==id)||{};cur={gid:g.id,img:g.img||''};
+openS(`<h3>${g.id?'עריכת יעד':'יעד חדש'}</h3><label>מה אתה רוצה לקנות?</label><input id="gn" value="${esc(g.name||'')}"><label>מחיר (₪)</label><input id="gp" type="number" inputmode="decimal" value="${g.price||''}">
+<label>כבר חסכתי (₪)</label><input id="gb" type="number" inputmode="decimal" value="${g.base||''}" placeholder="0"><label>תמונת המוצר</label><input id="gi" type="file" accept="image/*" onchange="pick(this)"><img id="gv" class="gi" style="width:100%;height:150px;margin-bottom:10px;display:${g.img?'block':'none'}" src="${g.img||''}">
+<button class="btn" onclick="saveGoal()">שמור</button>${g.id?'<button class="btn d" style="margin-top:8px" onclick="dbl(this,delGoal)">מחק יעד</button>':''}`)}
+function pick(inp){const f=inp.files[0];if(!f)return;const r=new FileReader;r.onload=()=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,360/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cur.img=c.toDataURL('image/jpeg',.72);const v=$('#gv');v.src=cur.img;v.style.display='block'};i.src=r.result};r.readAsDataURL(f)}
+function saveGoal(){const n=$('#gn').value.trim(),p=parseFloat($('#gp').value),b=parseFloat($('#gb').value)||0;if(!n)return toast('הכנס שם מוצר');if(!(p>0))return toast('הכנס מחיר תקין');
+const o={name:n,price:p,base:b,img:cur.img};if(cur.gid)Object.assign(S.goals.find(g=>g.id==cur.gid),o);else S.goals.push({id:uid(),...o});save();closeS();go('goals');toast('נשמר ✓')}
+function delGoal(){S.goals=S.goals.filter(g=>g.id!=cur.gid);S.tx=S.tx.filter(x=>x.goal!=cur.gid);save();closeS();go('goals');toast('היעד נמחק, וההפקדות שלו חזרו ליתרה')}
+function setRec(){const a=parseFloat($('#ra').value);if(!Number.isFinite(a)||!(a>0))return toast('הכנס סכום תקין');if(S.hugo&&S.hugo.enabled&&+$('#rd').value!==6)return toast('מעקב הוגו דורש יום קבלה בשבת');S.rec={amt:a,day:+$('#rd').value,last:S.rec?S.rec.last:iso(),wallet:$('#rw').value};save();applyRec();toast('נשמר ✓');go('set')}
+(function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#17171a');g.addColorStop(.6,'#2d2f55');g.addColorStop(1,'#0a84ff');x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='bold 100px -apple-system,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('₪',90,96);
+const u=c.toDataURL('image/png'),l=document.createElement('link');l.rel='apple-touch-icon';l.href=u;document.head.appendChild(l);
+const m=document.createElement('link');m.rel='manifest';m.href=URL.createObjectURL(new Blob([JSON.stringify({name:'Money Tracker',short_name:'Money',display:'standalone',dir:'rtl',lang:'he',background_color:'#000000',theme_color:'#000000',icons:[{src:u,sizes:'180x180',type:'image/png'}]})],{type:'application/manifest+json'}));document.head.appendChild(m)}catch(e){}})();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+theme();applyRec();go('home');
+function refreshHugo(){if(document.visibilityState==='hidden')return;const changed=syncHugo();if(view==='home'&&!document.body.classList.contains('so')){if(changed)go('home');else{const el=$('#hugo-live');if(el)el.innerHTML=hugoCard()}}}
+window.addEventListener('focus',refreshHugo);document.addEventListener('visibilitychange',refreshHugo);setInterval(refreshHugo,30000);
+</script></body></html>
+
