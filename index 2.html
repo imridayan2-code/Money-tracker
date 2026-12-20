@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>Money Tracker</title>
+<meta name="claude:search" content="אפליקציית ניהול כסף וחסכונות אישית בעברית, בסגנון Apple Wallet. מעקב הכנסות והוצאות, יעדי חיסכון עם תמונה ותחזית, דמי כיס שבועיים וגרפים. הנתונים נשמרים במכשיר. אפשר להוסיף למסך הבית כ-PWA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Money Tracker">
+<meta id="tc" name="theme-color" content="#f2f2f7">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#111;--mu:#8a8a8e;--ac:#0a84ff;--g:#30d158;--r:#ff453a;--ln:#0000001a;--in:#f2f2f7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#fff;--ln:#ffffff22;--in:#2c2c2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#fff;--ln:#ffffff22;--in:#2c2c2e;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden}
+body{font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
+#v{height:100%;overflow-y:auto;padding:8px 0 120px;-webkit-overflow-scrolling:touch}
+.pg{animation:up .45s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:32px;margin:10px 20px 14px;letter-spacing:-.5px}h3{margin:0 0 10px;font-size:17px}
+.c{background:var(--card);border-radius:20px;padding:16px;margin:0 16px 12px}
+.hero{background:linear-gradient(135deg,#17171a,#2d2f55 55%,#0a84ff);color:#fff;border-radius:22px;padding:22px;margin:0 16px 12px;box-shadow:0 12px 30px #0003}
+.hero small{opacity:.7;font-size:13px}.big{font-size:44px;font-weight:700;letter-spacing:-1px;margin:4px 0 14px}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.f1{flex:1}
+.mu{color:var(--mu);font-size:13px}.g{color:var(--g)}.r{color:var(--r)}
+.chip{flex:1;background:#ffffff1f;border-radius:14px;padding:10px 12px;font-size:15px;font-weight:600}
+.chip small{display:block;font-weight:400}
+.bar{height:10px;background:var(--in);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--g));border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tx{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln)}.tx:last-child{border:0}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--in);display:grid;place-items:center;font-size:20px;flex:none}
+.tx b{display:block;font-size:15px}
+button{font:inherit;cursor:pointer;border:0;transition:transform .15s,opacity .2s}button:active{transform:scale(.96)}
+.btn{background:var(--ac);color:#fff;border-radius:14px;padding:13px 18px;font-weight:600;width:100%;font-size:16px}
+.btn.s{background:var(--in);color:var(--tx)}.btn.d{background:#ff453a22;color:var(--r)}.btn.m{width:auto;padding:9px 14px;font-size:14px}
+input,select{width:100%;font:inherit;font-size:16px;background:var(--in);color:var(--tx);border:0;border-radius:12px;padding:13px;margin:5px 0 10px;direction:rtl}
+label{font-size:13px;color:var(--mu)}
+.seg{display:flex;background:var(--in);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;background:none;color:var(--tx);padding:9px;border-radius:10px;font-weight:600}.seg .on{background:var(--card);box-shadow:0 1px 4px #0002}
+#tb{position:fixed;bottom:0;left:0;right:0;display:flex;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--ln);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:10}
+#tb button{flex:1;background:none;color:var(--mu);font-size:11px;display:grid;gap:2px;justify-items:center}#tb button span{font-size:21px;filter:grayscale(1);opacity:.7}
+#tb .on{color:var(--ac)}#tb .on span{filter:none;opacity:1}
+#fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:18px;width:58px;height:58px;border-radius:50%;background:var(--ac);color:#fff;font-size:32px;box-shadow:0 8px 22px #0a84ff66;z-index:11}
+#ov{position:fixed;inset:0;background:#0006;opacity:0;pointer-events:none;transition:opacity .3s;z-index:19}
+#sh{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);max-height:90%;overflow:auto;z-index:20}
+body.so #sh{transform:none}body.so #ov{opacity:1;pointer-events:auto}
+#ts{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);background:#222;color:#fff;padding:10px 18px;border-radius:20px;z-index:30;transition:transform .35s;font-size:14px}#ts.on{transform:translate(-50%,0)}
+.gi{width:64px;height:64px;border-radius:16px;object-fit:cover;background:var(--in);display:grid;place-items:center;font-size:28px;flex:none}
+.cb{height:8px;background:var(--ac);border-radius:6px;transition:width .8s}
+@keyframes gr{from{transform:scaleY(0)}}svg rect{transform-box:fill-box;transform-origin:bottom;animation:gr .7s both}
+.empty{text-align:center;color:var(--mu);padding:26px 10px;font-size:14px}
+ .wallets{align-items:stretch}.wallet{flex:1;min-width:0;background:var(--in);border-radius:15px;padding:12px}.wallet span{display:block;font-size:13px;color:var(--mu)}.wallet b{display:block;font-size:23px;margin-top:5px;overflow-wrap:anywhere}.seg button{font-size:14px;padding:9px 4px}
+</style></head><body>
+<div id="v"></div>
+<button id="fab" onclick="txSheet()" aria-label="הוסף">+</button>
+<nav id="tb"></nav><div id="ov" onclick="closeS()"></div><div id="sh"></div><div id="ts"></div>
+<script>
+const K='moneytracker1',$=s=>document.querySelector(s);
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{tx:[],goals:[],rec:null,theme:'auto'};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('השמירה נכשלה, ייתכן שהתמונה גדולה מדי')}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>new Date(s+'T12:00:00');
+const fm=n=>'₪'+Number(n).toLocaleString('he-IL',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CI=['דמי כיס','מתנה','כסף שקיבלתי','אחר'],CO=['אוכל','בילויים','קניות','תחבורה','משחקים','אחר'];
+const EM={'אוכל':'🍔','בילויים':'🎬','קניות':'🛍️','תחבורה':'🚌','משחקים':'🎮','דמי כיס':'💵','מתנה':'🎁','כסף שקיבלתי':'💰','אחר':'✨','חיסכון':'🎯'};
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const sum=t=>S.tx.filter(x=>x.type==t).reduce((a,x)=>a+x.amt,0);
+const bal=()=>sum('in')-sum('out')-sum('save');
+const W={cash:'מזומן',paybox:'PayBox'};
+const walletOf=x=>x.wallet==='paybox'?'paybox':'cash';
+const otherWallet=w=>w==='paybox'?'cash':'paybox';
+const wallets=w=>S.tx.reduce((a,x)=>{
+ const n=Number(x.amt)||0, from=walletOf(x);
+ if(x.type==='move')return a+(from===w?-n:n);
+ if(from!==w)return a;
+ return a+(x.type==='in'?n:x.type==='out'||x.type==='save'?-n:0);
+},0);
+function walletSelect(id,w){return '<select id="'+id+'">'+Object.entries(W).map(([k,l])=>'<option value="'+k+'" '+(k===w?'selected':'')+'>'+l+'</option>').join('')+'</select>'}
+function walletCard(){return '<div class="c"><div class="row sp"><h3>הארנקים שלי</h3><button class="btn s m" onclick="splitSheet()" style="margin-bottom:10px">חלוקת יתרה</button></div><div class="row wallets"><div class="wallet"><span>💵 מזומן</span><b>'+fm(wallets('cash'))+'</b></div><div class="wallet"><span>💳 PayBox</span><b>'+fm(wallets('paybox'))+'</b></div></div><button class="btn s" style="margin-top:12px" onclick="txSheet(null,\'move\')">העבר בין ארנקים</button>'+(!S.walletReady?'<p class="mu">יתרות קודמות משויכות למזומן עד שתבחר חלוקה.</p>':'')+'</div>'}
+function splitSheet(){openS('<h3>חלוקת יתרה בין הארנקים</h3><p class="mu">היתרה הכוללת: '+fm(bal())+'. הזן את היתרה בפועל ב־PayBox. השאר יירשם כמזומן. לא מתבצעת העברה אמיתית.</p><label for="wp">יתרת PayBox (₪)</label><input id="wp" type="number" inputmode="decimal" step="0.01" min="0" value="'+Math.round(wallets('paybox')*100)/100+'"><button class="btn" onclick="saveSplit()">שמור חלוקה</button>')}
+function saveSplit(){const a=parseFloat($('#wp').value),total=Math.round(bal()*100)/100;if(!Number.isFinite(a)||a<0||a>total)return toast('הזן סכום בין 0 ליתרה הכוללת');const d=Math.round((a-wallets('paybox'))*100)/100;if(d)S.tx.push({id:uid(),type:'move',amt:Math.abs(d),wallet:d>0?'cash':'paybox',cat:'העברה',note:'חלוקת יתרה',date:iso()});S.walletReady=true;save();closeS();go(view);toast('נשמר ✓')}
+
+const gs=g=>g.base+S.tx.filter(x=>x.type=='save'&&x.goal==g.id).reduce((a,x)=>a+x.amt,0);
+const fd=s=>pd(s).toLocaleDateString('he-IL',{day:'numeric',month:'short',year:'numeric'});
+let view='home',cur={};
+function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),2200)}
+function applyRec(){const r=S.rec;if(!r||!r.amt)return;let d=pd(r.last);const t=pd(iso());let n=0;
+while(d<t){d.setDate(d.getDate()+1);if(d.getDay()==r.day){S.tx.push({id:uid(),type:'in',amt:r.amt,cat:'דמי כיס',note:'דמי כיס קבועים',date:iso(d),auto:1,wallet:walletOf(r)});n++}}
+r.last=iso();save();if(n)setTimeout(()=>toast('נוספו '+n+' תשלומי דמי כיס קבועים'),600)}
+function theme(){const h=document.documentElement;S.theme=='auto'?h.removeAttribute('data-theme'):h.dataset.theme=S.theme;
+const d=S.theme=='dark'||(S.theme=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);$('#tc').content=d?'#000000':'#f2f2f7'}
+function fc(g){const rem=g.price-gs(g);if(rem<=0)return'🎉 היעד הושג!';let w=0,b='';
+if(S.rec&&S.rec.amt){w=S.rec.amt;b='אם תפריש את כל דמי הכיס'}
+else{const d=S.tx.filter(x=>x.type=='save'&&x.goal==g.id).sort((a,b)=>a.date<b.date?-1:1);
+if(d.length){const days=Math.max(7,(Date.now()-pd(d[0].date))/864e5);w=d.reduce((a,x)=>a+x.amt,0)/days*7;b='לפי קצב ההפקדות שלך'}}
+if(!w)return'הגדר דמי כיס קבועים או הפקד לחיסכון כדי לקבל תחזית';
+const dt=new Date();dt.setDate(dt.getDate()+Math.ceil(rem/w*7));
+return 'צפי להגיע ליעד ב־'+dt.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'})+' ('+b+')'}
+const txRow=x=>{if(x.type==='move')return '<div class="tx" onclick="txSheet(\''+x.id+'\')"><div class="ic">↔️</div><div class="f1"><b>'+esc(x.note||'העברה בין ארנקים')+'</b><span class="mu">'+'מ־'+W[walletOf(x)]+' אל '+W[otherWallet(walletOf(x))]+' · '+fd(x.date)+'</span></div><b>'+fm(x.amt)+'</b></div>';const g=x.type=='save'&&S.goals.find(g=>g.id==x.goal);
+return `<div class="tx" onclick="txSheet('${x.id}')"><div class="ic">${EM[x.cat]||'✨'}</div><div class="f1"><b>${esc(x.note||(g?g.name:x.cat))}</b><span class="mu">${esc(g?'חיסכון: '+g.name:x.cat)} · ${W[walletOf(x)]} · ${fd(x.date)}</span></div><b class="${x.type=='in'?'g':x.type=='out'?'r':''}">${x.type=='in'?'+':'−'}${fm(x.amt)}</b></div>`};
+const sorted=()=>[...S.tx].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.id<b.id?1:-1);
+const goalCard=g=>{const s=gs(g),p=Math.min(100,s/g.price*100);
+return `<div class="c"><div class="row">${g.img?`<img class="gi" src="${g.img}">`:'<div class="gi">🎯</div>'}<div class="f1"><b>${esc(g.name)}</b><div class="mu">${fm(s)} מתוך ${fm(g.price)}</div></div><b>${Math.round(p)}%</b></div>
+<div class="bar"><i data-w="${p}"></i></div><div class="mu">${s>=g.price?'':'נשאר להשיג: '+fm(g.price-s)+' · '}${fc(g)}</div>
+<div class="row" style="margin-top:12px"><button class="btn m f1" onclick="txSheet(null,'save','${g.id}')">הפקד</button><button class="btn s m f1" onclick="goalSheet('${g.id}')">ערוך</button></div></div>`};
+function chart(){const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(iso(d).slice(0,7))}
+const v=ms.map(m=>['in','out','save'].map(t=>S.tx.filter(x=>x.type==t&&x.date.startsWith(m)).reduce((a,x)=>a+x.amt,0)));
+const mx=Math.max(1,...v.flat()),col=['var(--g)','var(--r)','var(--ac)'];let s='<svg viewBox="0 0 340 165" width="100%">';
+ms.forEach((m,i)=>{const gx=290-i*55;v[i].forEach((a,j)=>{const h=a/mx*115;s+=`<rect x="${gx+j*15}" y="${130-h}" width="12" height="${Math.max(h,a?2:0)}" rx="4" fill="${col[j]}" style="animation-delay:${i*.07}s"/>`});
+s+=`<text x="${gx+21}" y="150" text-anchor="middle" font-size="11" fill="#8a8a8e">${pd(m+'-01').toLocaleDateString('he-IL',{month:'short'})}</text>`});return s+'</svg>'}
+const V={
+home(){const g=S.goals.find(g=>gs(g)<g.price);const rc=sorted().slice(0,4);
+return `<h1>Money Tracker</h1><div class="hero"><small>יתרה נוכחית</small><div class="big" id="bn">${fm(bal())}</div><div class="row"><div class="chip"><small>הכנסות</small>${fm(sum('in'))}</div><div class="chip"><small>הוצאות</small>${fm(sum('out'))}</div><div class="chip"><small>חסכונות</small>${fm(S.goals.reduce((a,g)=>a+gs(g),0))}</div></div></div>
+${walletCard()}
+${g?`<div class="c"><h3>היעד הקרוב</h3><div class="row sp"><b>${esc(g.name)}</b><b>${Math.round(gs(g)/g.price*100)}%</b></div><div class="bar"><i data-w="${gs(g)/g.price*100}"></i></div><div class="mu">נשאר ${fm(g.price-gs(g))} · ${fc(g)}</div></div>`:''}
+<div class="c"><h3>עסקאות אחרונות</h3>${rc.length?rc.map(txRow).join(''):'<div class="empty">עדיין אין עסקאות.<br>לחץ על + כדי להוסיף הכנסה, הוצאה או חיסכון.</div>'}</div>`},
+tx(){const l=sorted();return `<h1>עסקאות</h1><div class="c">${l.length?l.map(txRow).join(''):'<div class="empty">אין עסקאות עדיין</div>'}</div>`},
+goals(){return `<h1>יעדי חיסכון</h1>${S.goals.map(goalCard).join('')||'<div class="empty">עדיין אין יעדים.<br>הגדר מוצר שאתה רוצה לקנות.</div>'}<div style="padding:0 16px"><button class="btn" onclick="goalSheet()">+ יעד חדש</button></div>`},
+stats(){const ex={};S.tx.filter(x=>x.type=='out').forEach(x=>ex[x.cat]=(ex[x.cat]||0)+x.amt);const e=Object.entries(ex).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;
+return `<h1>סטטיסטיקה</h1><div class="c"><h3>6 חודשים אחרונים</h3>${chart()}<div class="row" style="justify-content:center;font-size:13px"><span class="g">● הכנסות</span><span class="r">● הוצאות</span><span style="color:var(--ac)">● חיסכון</span></div></div>
+<div class="c"><h3>הוצאות לפי קטגוריה</h3>${e.length?e.map(([k,a])=>`<div class="row sp" style="margin-top:10px"><span>${EM[k]||''} ${esc(k)}</span><b>${fm(a)}</b></div><div class="bar"><i data-w="${a/mx*100}" style="background:var(--r)"></i></div>`).join(''):'<div class="empty">אין הוצאות להצגה</div>'}</div>`},
+set(){const r=S.rec;return `<h1>הגדרות</h1><div class="c"><h3>דמי כיס קבועים</h3><label>סכום שבועי (₪)</label><input id="ra" type="number" inputmode="decimal" value="${r?r.amt:''}" placeholder="0"><label>יום קבלה</label><select id="rd">${DAYS.map((d,i)=>`<option value="${i}" ${r&&r.day==i?'selected':''}>${d}</option>`).join('')}</select>
+<label>ארנק לקבלת דמי כיס</label>${walletSelect("rw",r?walletOf(r):"cash")}<button class="btn" onclick="setRec()">שמור</button>${r?'<button class="btn d" style="margin-top:8px" onclick="S.rec=null;save();toast(\'בוטל\');go(\'set\')">בטל דמי כיס קבועים</button>':''}<p class="mu">ההכנסה תתווסף אוטומטית בכל פתיחה של האפליקציה, גם על שבועות שהוחמצו.</p></div>
+<div class="c"><h3>מראה</h3><div class="seg">${[['auto','אוטומטי'],['light','בהיר'],['dark','כהה']].map(([k,l])=>`<button class="${S.theme==k?'on':''}" onclick="S.theme='${k}';save();theme();go('set')">${l}</button>`).join('')}</div></div>
+<div class="c"><h3>נתונים</h3><button class="btn d" onclick="dbl(this,()=>{S={tx:[],goals:[],rec:null,theme:S.theme};save();toast('הנתונים נמחקו');go('home')})">מחק את כל הנתונים</button></div>`}};
+const TABS=[['home','🏠','ראשי'],['tx','🧾','עסקאות'],['goals','🎯','יעדים'],['stats','📊','סטטיסטיקה'],['set','⚙️','הגדרות']];
+function go(v){view=v;$('#tb').innerHTML=TABS.map(t=>`<button class="${t[0]==v?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+const e=$('#v');e.innerHTML='<div class="pg">'+V[v]()+'</div>';e.scrollTop=0;
+setTimeout(()=>e.querySelectorAll('[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),60);
+if(v=='home')count($('#bn'),bal())}
+function count(el,to){const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.textContent=fm(to*e);if(k<1)requestAnimationFrame(f)})(t0)}
+function dbl(b,fn){if(b.dataset.a){fn();return}b.dataset.a=1;const o=b.textContent;b.textContent='לחץ שוב לאישור';setTimeout(()=>{delete b.dataset.a;b.textContent=o},2500)}
+function openS(h){$('#sh').innerHTML=h;document.body.classList.add('so')}
+function closeS(){document.body.classList.remove('so')}
+function catField(ty,sel){if(ty==='move')return '<p class="mu">הסכום יירשם בארנק השני, בלי לשנות את היתרה הכוללת. לא מתבצעת העברה אמיתית.</p>';if(ty=='save')return S.goals.length?'<select id="fc">'+S.goals.map(g=>`<option value="${g.id}" ${g.id==sel?'selected':''}>${esc(g.name)}</option>`).join('')+'</select>':'<p class="mu">הוסף קודם יעד חיסכון בלשונית יעדים</p>';
+return '<select id="fc">'+(ty=='in'?CI:CO).map(c=>`<option ${c==sel?'selected':''}>${c}</option>`).join('')+'</select>'}
+function setTy(k){cur.ty=k;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('#cf').innerHTML=catField(k);$('#wl').textContent=k==='move'?'מאיזה ארנק להעביר?':k==='in'?'לאיזה ארנק נכנס הכסף?':'מאיזה ארנק?';$('#cl').style.display=k==='move'?'none':''}
+function txSheet(id,ty,goal){const t=id&&S.tx.find(x=>x.id==id)||{};cur={id:t.id,ty:t.type||ty||'out'};
+openS(`<h3>${t.id?'עריכת עסקה':'עסקה חדשה'}</h3><div class="seg">${[['in','הכנסה'],['out','הוצאה'],['save','חיסכון'],['move','העברה']].map(([k,l])=>`<button data-k="${k}" class="${k==cur.ty?'on':''}" onclick="setTy('${k}')">${l}</button>`).join('')}</div>
+<label>סכום (₪)</label><input id="fa" type="number" inputmode="decimal" value="${t.amt||''}" placeholder="0"><label id="wl">${cur.ty==="move"?"מאיזה ארנק להעביר?":cur.ty==="in"?"לאיזה ארנק נכנס הכסף?":"מאיזה ארנק?"}</label>${walletSelect("fw",walletOf(t))}<label id="cl" style="display:${cur.ty==="move"?"none":""}">קטגוריה</label><div id="cf">${catField(cur.ty,t.type=='save'?t.goal:t.cat||goal)}</div>
+<label>הערה (לא חובה)</label><input id="fn" value="${esc(t.note||'')}"><label>תאריך</label><input id="fd" type="date" value="${t.date||iso()}">
+<button class="btn" onclick="saveTx()">שמור</button>${t.id?'<button class="btn d" style="margin-top:8px" onclick="dbl(this,delTx)">מחק עסקה</button>':''}`)}
+function saveTx(){const a=parseFloat($('#fa').value);if(!Number.isFinite(a)||!(a>0))return toast('הכנס סכום תקין');const c=$('#fc');if(!c&&cur.ty!=='move')return toast('אין יעד לחיסכון');
+const o={type:cur.ty,amt:Math.round(a*100)/100,note:$('#fn').value.trim(),date:$('#fd').value||iso(),wallet:$('#fw').value};
+if(cur.ty=='save'){o.goal=c.value;o.cat='חיסכון'}else if(cur.ty==='move'){o.cat='העברה';const old=S.tx.find(x=>x.id===cur.id);let available=wallets(o.wallet);if(old){if(old.type==='move')available+=walletOf(old)===o.wallet?old.amt:-old.amt;else if(walletOf(old)===o.wallet)available-=old.type==='in'?old.amt:-old.amt}if(o.amt>Math.round(available*100)/100)return toast('אין מספיק כסף בארנק הזה')}else o.cat=c.value;
+if(cur.id){const i=S.tx.findIndex(x=>x.id===cur.id);if(i<0)return;S.tx[i]={id:cur.id,...o}}else S.tx.push({id:uid(),...o});
+save();closeS();go(view);toast('נשמר ✓')}
+function delTx(){S.tx=S.tx.filter(x=>x.id!=cur.id);save();closeS();go(view);toast('נמחק')}
+function goalSheet(id){const g=id&&S.goals.find(x=>x.id==id)||{};cur={gid:g.id,img:g.img||''};
+openS(`<h3>${g.id?'עריכת יעד':'יעד חדש'}</h3><label>מה אתה רוצה לקנות?</label><input id="gn" value="${esc(g.name||'')}"><label>מחיר (₪)</label><input id="gp" type="number" inputmode="decimal" value="${g.price||''}">
+<label>כבר חסכתי (₪)</label><input id="gb" type="number" inputmode="decimal" value="${g.base||''}" placeholder="0"><label>תמונת המוצר</label><input id="gi" type="file" accept="image/*" onchange="pick(this)"><img id="gv" class="gi" style="width:100%;height:150px;margin-bottom:10px;display:${g.img?'block':'none'}" src="${g.img||''}">
+<button class="btn" onclick="saveGoal()">שמור</button>${g.id?'<button class="btn d" style="margin-top:8px" onclick="dbl(this,delGoal)">מחק יעד</button>':''}`)}
+function pick(inp){const f=inp.files[0];if(!f)return;const r=new FileReader;r.onload=()=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,360/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cur.img=c.toDataURL('image/jpeg',.72);const v=$('#gv');v.src=cur.img;v.style.display='block'};i.src=r.result};r.readAsDataURL(f)}
+function saveGoal(){const n=$('#gn').value.trim(),p=parseFloat($('#gp').value),b=parseFloat($('#gb').value)||0;if(!n)return toast('הכנס שם מוצר');if(!(p>0))return toast('הכנס מחיר תקין');
+const o={name:n,price:p,base:b,img:cur.img};if(cur.gid)Object.assign(S.goals.find(g=>g.id==cur.gid),o);else S.goals.push({id:uid(),...o});save();closeS();go('goals');toast('נשמר ✓')}
+function delGoal(){S.goals=S.goals.filter(g=>g.id!=cur.gid);S.tx=S.tx.filter(x=>x.goal!=cur.gid);save();closeS();go('goals');toast('היעד נמחק, וההפקדות שלו חזרו ליתרה')}
+function setRec(){const a=parseFloat($('#ra').value);if(!(a>0))return toast('הכנס סכום תקין');S.rec={amt:a,day:+$('#rd').value,last:S.rec?S.rec.last:iso(),wallet:$('#rw').value};save();applyRec();toast('נשמר ✓');go('set')}
+(function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#17171a');g.addColorStop(.6,'#2d2f55');g.addColorStop(1,'#0a84ff');x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='bold 100px -apple-system,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('₪',90,96);
+const u=c.toDataURL('image/png'),l=document.createElement('link');l.rel='apple-touch-icon';l.href=u;document.head.appendChild(l);
+const m=document.createElement('link');m.rel='manifest';m.href=URL.createObjectURL(new Blob([JSON.stringify({name:'Money Tracker',short_name:'Money',display:'standalone',dir:'rtl',lang:'he',background_color:'#000000',theme_color:'#000000',icons:[{src:u,sizes:'180x180',type:'image/png'}]})],{type:'application/manifest+json'}));document.head.appendChild(m)}catch(e){}})();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+theme();applyRec();go('home');
+</script></body></html>
