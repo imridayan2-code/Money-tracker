@@ -1,0 +1,54 @@
+name: Hugo daily reminder
+on:
+  schedule:
+    - cron: '0 16 * * *'
+      timezone: 'Asia/Jerusalem'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: hugo-daily-reminder
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send reminder
+        env:
+          HUGO_PUSH_CONFIG: ${{ secrets.HUGO_PUSH_CONFIG }}
+        shell: bash
+        run: |
+          if [ -z "$HUGO_PUSH_CONFIG" ]; then
+            echo "No device configured."
+            exit 0
+          fi
+          export HUGO_LIB="$RUNNER_TEMP/hugo-web-push"
+          npm install --prefix "$HUGO_LIB" --ignore-scripts --no-audit --no-fund web-push@3.6.7
+          node <<'NODE'
+          const push = require(process.env.HUGO_LIB + '/node_modules/web-push');
+          async function send() {
+            const c = JSON.parse(process.env.HUGO_PUSH_CONFIG);
+            const s = c.subscription;
+            const u = new URL(s.endpoint);
+            if (u.protocol !== 'https:' || !(u.hostname === 'push.apple.com' || u.hostname.endsWith('.push.apple.com'))) {
+              throw new Error('Invalid Apple subscription');
+            }
+            push.setVapidDetails(
+              'https://imridayan2-code.github.io/Money-tracker/',
+              c.publicKey,
+              c.privateKey
+            );
+            await push.sendNotification(
+              s,
+              JSON.stringify({type:'hugo'}),
+              {TTL:3600, urgency:'normal', topic:'hugo-daily'}
+            );
+            console.log('Notification sent');
+          }
+          send().catch(e => {
+            console.error('Push failed: ' + (e.statusCode || 'Configuration error'));
+            process.exitCode = 1;
+          });
+          NODE
